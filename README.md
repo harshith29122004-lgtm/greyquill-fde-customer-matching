@@ -1,5 +1,8 @@
 # Greyquill customer-record pair scoring
 
+> **Demo availability:** This repository is a local development project; no public hosted demo has been verified. Follow the setup or example instructions below. [Developer portfolio](https://harshith29122004-lgtm.github.io/portfolio/).
+
+
 A dependency-free implementation of the `score_pair` function from the internship task.
 
 ## Run the example
