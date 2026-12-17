@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from datetime import datetime, date
 from functools import lru_cache
 from difflib import SequenceMatcher
+import math
 import re
 import unicodedata
 
@@ -176,7 +177,13 @@ def score_pair(a: dict[str, object], b: dict[str, object], plan: list[FieldCompa
     compared_weight = 0.0
     methods: list[str] = []
 
+    seen = set()
     for comparison in plan:
+        if not math.isfinite(comparison.weight) or comparison.weight < 0:
+            raise ValueError("Comparison weights must be finite and non-negative.")
+        if comparison.attribute in seen:
+            raise ValueError("Comparison attributes must be unique.")
+        seen.add(comparison.attribute)
         left = a.get(comparison.attribute)
         right = b.get(comparison.attribute)
         if _blank(left) or _blank(right):
@@ -189,7 +196,8 @@ def score_pair(a: dict[str, object], b: dict[str, object], plan: list[FieldCompa
             score = _levenshtein_ratio(_normal_text(left).replace(" ", ""),
                                        _normal_text(right).replace(" ", ""))
         elif method == "normalized_phone":
-            score = float(_normalize_phone(left) == _normalize_phone(right))
+            left_phone, right_phone = _normalize_phone(left), _normalize_phone(right)
+            score = float(bool(left_phone) and left_phone == right_phone)
         elif method == "date":
             left_date, right_date = _parse_date(left), _parse_date(right)
             score = float(left_date is not None and left_date == right_date)

@@ -14,6 +14,18 @@ class ScorePairTests(unittest.TestCase):
         self.assertEqual(result.confidence, 0.0)
         self.assertEqual(result.field_scores, {})
 
+    def test_invalid_weights_and_duplicate_fields(self):
+        a = {"city": "Bengaluru"}
+        for weight in [-1, float("nan"), float("inf")]:
+            with self.assertRaises(ValueError):
+                score_pair(a, a, [FieldComparison("city", "exact", weight)])
+        with self.assertRaises(ValueError):
+            score_pair(a, a, [FieldComparison("city", "exact", 1.0)] * 2)
+
+    def test_non_numeric_phone_values_are_not_matches(self):
+        plan = [FieldComparison("phone", "normalized_phone", 1.0)]
+        self.assertEqual(score_pair({"phone": "unknown"}, {"phone": "invalid"}, plan).confidence, 0.0)
+
     def test_phone_normalization(self):
         plan = [FieldComparison("phone", "normalized_phone", 1.0)]
         result = score_pair({"phone": "+91 98765-43210"}, {"phone": "09876543210"}, plan)
